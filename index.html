@@ -1,25 +1,94 @@
-<!DOCTYPE html>
+<!DOCTYPE<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>My First Webpage</title>
+  <title>Guess the Number</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      max-width: 600px;
-      margin: 60px auto;
-      padding: 0 20px;
-      line-height: 1.6;
-      background-color: #f9f9f9;
-      color: #222;
+      max-width: 480px;
+      margin: 70px auto;
+      padding: 24px;
+      text-align: center;
+      background: #f4f6f8;
+      color: #1f2328;
     }
-    h1 {
-      color: #0969da;
+    .card {
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    input {
+      padding: 10px;
+      width: 110px;
+      font-size: 16px;
+      text-align: center;
+      margin-right: 8px;
+    }
+    button {
+      padding: 10px 16px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #0969da;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+    }
+    button.reset {
+      background: #57606a;
+      margin-top: 14px;
+    }
+    #feedback {
+      margin-top: 18px;
+      font-weight: bold;
+      min-height: 24px;
     }
   </style>
 </head>
 <body>
-  <h1>Hello, World!</h1>
-  <p>This is my first webpage pushed from Command Prompt to GitHub.</p>
+  <div class="card">
+    <h1>Guess the Number</h1>
+    <p>I'm thinking of a number between <strong>1</strong> and <strong>50</strong>.</p>
+    <input type="number" id="guessInput" min="1" max="50" placeholder="1–50">
+    <button onclick="checkGuess()">Guess</button>
+    <div id="feedback"></div>
+    <div id="tries">Attempts: 0</div>
+    <button class="reset" onclick="resetGame()">New Game</button>
+  </div>
+
+  <script>
+    let secret = Math.floor(Math.random() * 50) + 1;
+    let attempts = 0;
+
+    function checkGuess() {
+      const val = Number(document.getElementById("guessInput").value);
+      const feedback = document.getElementById("feedback");
+      if (!val || val < 1 || val > 50) {
+        feedback.textContent = "Enter a number between 1 and 50.";
+        return;
+      }
+      attempts++;
+      document.getElementById("tries").textContent = "Attempts: " + attempts;
+
+      if (val === secret) {
+        feedback.textContent = "Nice! You got it in " + attempts + " tries!";
+      } else if (val < secret) {
+        feedback.textContent = "Too low—try higher.";
+      } else {
+        feedback.textContent = "Too high—try lower.";
+      }
+    }
+
+    function resetGame() {
+      secret = Math.floor(Math.random() * 50) + 1;
+      attempts = 0;
+      document.getElementById("guessInput").value = "";
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("tries").textContent = "Attempts: 0";
+    }
+  </script>
+</body>
+</html>
 </body>
 </html>
