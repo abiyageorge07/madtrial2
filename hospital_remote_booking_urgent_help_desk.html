@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SereneCare Desk — Remote Visit Booking &amp; Urgent Help</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f6f1;
+      background-image:
+        radial-gradient(circle at 15% 15%, #e4efe4 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, #e8f1e8 0%, transparent 45%);
+      color: #243025;
+    }
+
+    /* Calm frosted white card with gentle sage-olive border */
+    .serene-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #d5e2d5;
+      box-shadow: 0 10px 28px -8px rgba(85, 107, 47, 0.10);
+    }
+
+    /* Soft gentle breathing ring for Voice Assist */
+    @keyframes calmPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(107, 132, 62, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(107, 132, 62, 0); }
+    }
+    .voice-calm-ring {
+      animation: calmPulse 2.8s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#e8dce9] selection:text-[#3e1c40]">
+
+  <!-- Calm Pale Green Header with Plum & Olive Accents -->
+  <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-[#d5e2d5]">
+    <div class="max-w-6xl mx-auto px-4 py-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#733975] to-[#5d2e5f] flex items-center justify-center text-white font-bold text-xl shadow-sm">
+          +
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[#4a234c]">SereneCare Hospital Desk</h1>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#edf3e6] text-[#556b2f] border border-[#cddbb9]">
+              3,000–4,000 Daily Check-Ins
+            </span>
+          </div>
+          <p class="text-xs text-[#5b6b5c]">Calm Remote Visit Booking &amp; Priority Urgent Routing</p>
+        </div>
+      </div>
+
+      <!-- Olive Voice Readout Toggle -->
+      <button id="voiceToggleBtn" onclick="toggleVoiceReadout()"
+        class="px-4 py-2 rounded-full bg-[#eef4e7] hover:bg-[#e3edd8] border border-[#c7d6b3] text-xs sm:text-sm font-semibold text-[#556b2f] transition flex items-center gap-2">
+        <span id="voiceStatusIcon">🔊</span>
+        <span id="voiceStatusText">Voice Guidance: ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Workspace -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
+
+    <!-- LEFT PANEL: Remote Booking & Non-Diagnostic Urgent Check (7 cols) -->
+    <section class="lg:col-span-7 serene-card rounded-3xl p-5 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#e1ece1]">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#4a234c]">Book a Visit or Get Urgent Help</h2>
+          <p class="text-xs sm:text-sm text-[#5b6b5c] mt-0.5">Fill out the details below or speak hands-free with Voice Assist.</p>
+        </div>
+
+        <!-- Earthy Olive Voice Assist Button -->
+        <button type="button" onclick="startVoiceInput()"
+          class="voice-calm-ring px-4 py-2.5 rounded-full bg-[#556b2f] hover:bg-[#465926] active:scale-95 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+          <span>🎙️</span>
+          <span>Voice Assist</span>
+        </button>
+      </div>
+
+      <!-- Inline Calm Notification Banner -->
+      <div id="infoToast" class="hidden mt-4 p-3.5 rounded-2xl bg-[#eef4e7] border border-[#c7d6b3] text-[#465926] text-xs sm:text-sm font-medium"></div>
+
+      <!-- Booking Form -->
+      <form id="bookingForm" onsubmit="handleBooking(event)" class="mt-5 space-y-5">
+
+        <!-- STEP 1: Patient Details & Starting Location -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#f7faf7] border border-[#d5e2d5] space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#556b2f]">
+              Step 1: Patient &amp; Location Details
+            </span>
+            <span class="text-[11px] font-medium text-[#5b6b5c]">Basic check-in info</span>
+          </div>
+
+          <!-- Patient Name & Age -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label for="patientName" class="block text-xs font-bold uppercase tracking-wider text-[#556b2f] mb-1.5">
+                Patient Name
+              </label>
+              <input type="text" id="patientName" required placeholder="Full name (e.g., Meera Nair)"
+                class="w-full px-4 py-3 rounded-2xl bg-white border border-[#cfe0cf] text-[#243025] placeholder-[#849685] focus:outline-none focus:border-[#733975] focus:ring-2 focus:ring-[#733975]/15 text-sm sm:text-base transition" />
+            </div>
+
+            <div>
+              <label for="patientAge" class="block text-xs font-bold uppercase tracking-wider text-[#556b2f] mb-1.5">
+                Patient Age
+              </label>
+              <input type="number" id="patientAge" required min="0" max="120" placeholder="Years (e.g., 42)"
+                class="w-full px-4 py-3 rounded-2xl bg-white border border-[#cfe0cf] text-[#243025] placeholder-[#849685] focus:outline-none focus:border-[#733975] focus:ring-2 focus:ring-[#733975]/15 text-sm sm:text-base transition" />
+            </div>
+          </div>
+
+          <!-- Starting Zone + Routine Department -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="startArea" class="block text-xs font-bold uppercase tracking-wider text-[#556b2f] mb-1.5">
+                Starting Area
+              </label>
+              <select id="startArea"
+                class="w-full px-4 py-3 rounded-2xl bg-white border border-[#cfe0cf] text-[#243025] focus:outline-none focus:border-[#733975] text-sm sm:text-base">
+                <option value="north">North Suburb (City Park)</option>
+                <option value="east">East Metro Hub</option>
+                <option value="south">South Lakeside</option>
+                <option value="west">West Market Square</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="department" class="block text-xs font-bold uppercase tracking-wider text-[#556b2f] mb-1.5">
+                Clinic (Routine Visits)
+              </label>
+              <select id="department" onchange="updateRoutingPreview()"
+                class="w-full px-4 py-3 rounded-2xl bg-white border border-[#cfe0cf] text-[#243025] focus:outline-none focus:border-[#733975] text-sm sm:text-base">
+                <option value="General Medicine">General Medicine</option>
+                <option value="Heart & Cardio">Heart &amp; Cardio</option>
+                <option value="Bone & Ortho">Bone &amp; Ortho</option>
+                <option value="Children's Care">Children's Care</option>
+                <option value="Eye & ENT">Eye &amp; ENT</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Prominent Emergency Determination Box -->
+        <div id="urgentCheckBox" class="p-4 sm:p-5 rounded-2xl bg-[#faf6fb] border-2 border-[#d5b8d8] space-y-4 transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#5d2e5f] block">
+                Step 2: Urgent Check — Does the patient need immediate emergency help?
+              </span>
+              <p class="text-xs text-[#5b6b5c] mt-0.5">
+                Answer below to decide between Routine Booking and Immediate Emergency Routing.
+              </p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#f3e4f4] text-[#5d2e5f] border border-[#dfc3e1]">
+              Routing Only • No Diagnosis
+            </span>
+          </div>
+
+          <input type="hidden" id="urgentSign" value="NONE" />
+
+          <!-- Clear Yes / No Quick-Select Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="btnUrgentNo" onclick="setEmergencyQuickChoice(false)"
+              class="p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-[#eef4e7] border-[#556b2f] text-[#354536]">
+              <span class="text-lg">📅</span>
+              <div>
+                <span class="block text-xs sm:text-sm font-bold text-[#3f5221]">No — Routine Scheduled Visit</span>
+                <span class="block text-[11px] text-[#556b2f]">Book a preferred date &amp; time slot</span>
+              </div>
+            </button>
+
+            <button type="button" id="btnUrgentYes" onclick="setEmergencyQuickChoice(true)"
+              class="p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-white border-[#d9c3db] text-[#5d2e5f] hover:border-[#733975]">
+              <span class="text-lg">🚨</span>
+              <div>
+                <span class="block text-xs sm:text-sm font-bold text-[#5d2e5f]">Yes — Urgent Warning Sign Present</span>
+                <span class="block text-[11px] text-[#733975]">Route immediately to Emergency Intake</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Interactive Urgent Warning-Sign Pills -->
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-[#5d2e5f] mb-2">
+              Tap any urgent warning sign happening right now:
+            </span>
+            <div id="urgentPills" class="flex flex-wrap gap-2">
+              <button type="button" data-code="NONE" onclick="selectUrgentPill('NONE')"
+                class="urgent-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition bg-[#e8f1df] border-[#9ab376] text-[#3f5221]">
+                ✓ None (Routine Visit)
+              </button>
+              <button type="button" data-code="CHEST_PAIN" onclick="selectUrgentPill('CHEST_PAIN')"
+                class="urgent-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition bg-white border-[#cfe0cf] text-[#354536] hover:border-[#9e62a0]">
+                Chest Pain
+              </button>
+              <button type="button" data-code="TROUBLE_BREATHING" onclick="selectUrgentPill('TROUBLE_BREATHING')"
+                class="urgent-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition bg-white border-[#cfe0cf] text-[#354536] hover:border-[#9e62a0]">
+                Trouble Breathing
+              </button>
+              <button type="button" data-code="SUDDEN_WEAKNESS" onclick="selectUrgentPill('SUDDEN_WEAKNESS')"
+                class="urgent-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition bg-white border-[#cfe0cf] text-[#354536] hover:border-[#9e62a0]">
+                Sudden Weakness
+              </button>
+              <button type="button" data-code="HEAVY_BLEEDING" onclick="selectUrgentPill('HEAVY_BLEEDING')"
+                class="urgent-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition bg-white border-[#cfe0cf] text-[#354536] hover:border-[#9e62a0]">
+                Heavy Bleeding
+              </button>
+              <button type="button" data-code="FAINTING_UNRESPONSIVE" onclick="selectUrgentPill('FAINTING_UNRESPONSIVE')"
+                class="urgent-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition bg-white border-[#cfe0cf] text-[#354536] hover:border-[#9e62a0]">
+                Fainting / Unresponsive
+              </button>
+            </div>
+          </div>
+
+          <!-- Plain-Language Description Box with Auto Keyword Detection -->
+          <div>
+            <label for="feelingNotes" class="block text-xs font-bold uppercase tracking-wider text-[#556b2f] mb-1.5">
+              Describe how you feel (Optional — auto-checks for urgent keywords)
+            </label>
+            <input type="text" id="feelingNotes" oninput="detectUrgentKeywords(this.value)"
+              placeholder="e.g., 'Mild fever since yesterday' or 'Severe chest tightness and short of breath'"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-[#cfe0cf] text-[#243025] placeholder-[#849685] focus:outline-none focus:border-[#733975] text-xs sm:text-sm transition" />
+            <p id="keywordDetectionNote" class="hidden mt-1.5 text-xs font-semibold text-[#5d2e5f]"></p>
+          </div>
+
+          <!-- Live Routing Decision Preview Banner -->
+          <div id="routingPreviewBanner" class="p-3.5 rounded-2xl bg-[#eef4e7] border border-[#c3d4ad] text-[#354536] transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="routingPreviewBadge" class="text-xs font-bold uppercase tracking-wider text-[#465926]">
+                Decision Preview: ROUTINE REMOTE BOOKING
+              </span>
+              <span class="text-[11px] font-medium text-[#556b2f]">Administrative Routing Only</span>
+            </div>
+            <p id="routingPreviewReason" class="text-xs sm:text-sm mt-1 text-[#354536]">
+              No urgent warning signs selected. Patient will be booked into the chosen clinic and time slot below.
+            </p>
+            <p class="text-[11px] text-[#5b6b5c] mt-1">
+              Note: This system never diagnoses conditions — a licensed doctor performs medical evaluation on arrival.
+            </p>
+          </div>
+        </div>
+
+        <!-- STEP 3: Specific Date & Time Slot Picker (Routine Bookings) -->
+        <div id="scheduleSection" class="p-4 sm:p-5 rounded-2xl bg-[#f6faf6] border border-[#d5e2d5]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <label for="visitDate" class="text-xs font-bold uppercase tracking-wider text-[#556b2f]">
+              Step 3: Preferred Visit Date &amp; Time Slot
+            </label>
+            <span id="scheduleHint" class="text-[11px] font-medium text-[#5b6b5c]">
+              Select a date &amp; slot for routine check-in
+            </span>
+          </div>
+
+          <div id="routineSlotControls" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-5">
+              <input type="date" id="visitDate" required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#cfe0cf] text-[#243025] text-xs sm:text-sm focus:outline-none focus:border-[#733975]" />
+            </div>
+
+            <div class="sm:col-span-7 flex flex-wrap gap-1.5" id="timeSlotPills">
+              <input type="hidden" id="visitTimeSlot" value="09:00 AM" />
+              <button type="button" data-slot="09:00 AM" onclick="selectTimeSlot('09:00 AM')"
+                class="slot-pill px-3 py-2 rounded-xl text-xs font-semibold border transition bg-[#556b2f] border-[#556b2f] text-white">
+                09:00 AM
+              </button>
+              <button type="button" data-slot="11:30 AM" onclick="selectTimeSlot('11:30 AM')"
+                class="slot-pill px-3 py-2 rounded-xl text-xs font-semibold border transition bg-white border-[#cfe0cf] text-[#354536] hover:border-[#556b2f]">
+                11:30 AM
+              </button>
+              <button type="button" data-slot="02:30 PM" onclick="selectTimeSlot('02:30 PM')"
+                class="slot-pill px-3 py-2 rounded-xl text-xs font-semibold border transition bg-white border-[#cfe0cf] text-[#354536] hover:border-[#556b2f]">
+                02:30 PM
+              </button>
+              <button type="button" data-slot="05:00 PM" onclick="selectTimeSlot('05:00 PM')"
+                class="slot-pill px-3 py-2 rounded-xl text-xs font-semibold border transition bg-white border-[#cfe0cf] text-[#354536] hover:border-[#556b2f]">
+                05:00 PM
+              </button>
+            </div>
+          </div>
+
+          <!-- Automatic Urgent Override Notice -->
+          <div id="urgentSlotOverride" class="hidden mt-1 px-3.5 py-2.5 rounded-xl bg-[#f3e4f4] border border-[#d7b6da] text-[#5d2e5f] text-xs sm:text-sm font-semibold">
+            ⚡ Urgent Warning Selected: Automatically scheduled for <strong>Immediate Urgent Intake — Today</strong>
+          </div>
+        </div>
+
+        <!-- Primary Plum Submit Button -->
+        <button type="submit" id="submitBookingBtn"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#6e3370] to-[#5d2e5f] hover:from-[#5d2e5f] hover:to-[#4a234c] active:scale-[0.99] text-white font-bold text-sm sm:text-base transition shadow-md">
+          Confirm Routine Visit &amp; Show Route
+        </button>
+      </form>
+
+      <!-- Route & Target Arrival Result Banner -->
+      <div id="resultCard" class="hidden mt-6 rounded-3xl p-5 sm:p-6 border"></div>
+    </section>
+
+    <!-- RIGHT PANEL: Live Emergency, Doctor on Call & Slot Board (5 cols) -->
+    <aside class="lg:col-span-5 flex flex-col gap-6">
+
+      <!-- 4 Calm Status Counters -->
+      <div class="serene-card rounded-3xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base sm:text-lg font-bold text-[#4a234c]">Emergency &amp; Slot Overview</h2>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#eef4e7] text-[#556b2f] border border-[#c7d6b3]">
+            LIVE DESK
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 text-center">
+          <div class="p-3 rounded-2xl bg-[#f3f7f2] border border-[#cfe0ce]">
+            <span id="totalBookedCount" class="block text-2xl font-bold text-[#3f5221]">0</span>
+            <span class="text-[11px] font-semibold text-[#4b5e4c] mt-0.5 block">Total Slots Booked</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-[#f6edf7] border border-[#dfc3e1]">
+            <span id="emergencyTotal" class="block text-2xl font-bold text-[#6e3370]">0</span>
+            <span class="text-[11px] font-semibold text-[#5d2e5f] mt-0.5 block">Routed to Urgent Care</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-[#eef4e7] border border-[#c7d6b3]">
+            <span id="helpReceivedTotal" class="block text-2xl font-bold text-[#556b2f]">0</span>
+            <span class="text-[11px] font-semibold text-[#465926] mt-0.5 block">Help Received</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-[#f8f3f9] border border-[#e3cde5]">
+            <span id="awaitingHelpTotal" class="block text-2xl font-bold text-[#733975]">0</span>
+            <span class="text-[11px] font-semibold text-[#5d2e5f] mt-0.5 block">Awaiting Help</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor on Call for Emergency Panel -->
+      <div class="serene-card rounded-3xl p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-[#4a234c]">Doctor on Call (Emergency Desk)</h3>
+            <p class="text-[11px] text-[#5b6b5c]">Active physicians ready for immediate urgent intake</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#f4eaf5] text-[#5d2e5f] border border-[#dfc3e1]">
+            24/7 Duty
+          </span>
+        </div>
+
+        <div id="doctorRoster" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Hospital Admin Slot & Queue View -->
+      <div class="serene-card rounded-3xl p-5 sm:p-6 flex-grow flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-[#4a234c]">Booked &amp; Emergency Slots</h3>
+            <p class="text-[11px] text-[#5b6b5c]">Filter scheduled visits &amp; confirm urgent care</p>
+          </div>
+        </div>
+
+        <!-- Filter Tabs: All Slots | Booked Routine | Emergency Intake -->
+        <div class="flex flex-wrap gap-1.5 mb-4" id="slotFilterTabs">
+          <button type="button" data-filter="ALL" onclick="setSlotFilter('ALL')"
+            class="filter-tab px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#4a234c] border-[#4a234c] text-white">
+            All Slots (<span id="tabCountAll">0</span>)
+          </button>
+          <button type="button" data-filter="ROUTINE" onclick="setSlotFilter('ROUTINE')"
+            class="filter-tab px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white border-[#cfe0cf] text-[#354536] hover:border-[#556b2f]">
+            Booked Routine (<span id="tabCountRoutine">0</span>)
+          </button>
+          <button type="button" data-filter="EMERGENCY" onclick="setSlotFilter('EMERGENCY')"
+            class="filter-tab px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white border-[#cfe0cf] text-[#354536] hover:border-[#733975]">
+            Emergency Intake (<span id="tabCountEmergency">0</span>)
+          </button>
+        </div>
+
+        <div id="patientList" class="space-y-3 max-h-[420px] overflow-y-auto pr-1 flex-grow">
+          <div id="emptyState" class="text-center py-9 px-4 rounded-2xl bg-[#f7faf7] border border-dashed border-[#c8dac8] text-[#667867] text-xs sm:text-sm">
+            No slots booked yet. Use the form on the left to schedule a date/slot or route an urgent patient.
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Calm Administrative Footer -->
+  <footer class="text-center text-xs text-[#5f7060] py-5 px-4">
+    Administrative routing only — licensed clinicians perform all medical evaluations on arrival • Call emergency ambulance services if transport is unsafe
+  </footer>
+
+  <!-- Clean, Beginner-Friendly JavaScript -->
+  <script>
+    // 1. Shortest distance (km) & quickest travel time (minutes) from each starting area
+    const ROUTE_DATA = {
+      north: {
+        areaName: "North Suburb",
+        shortestText: "5.2 km via Green Park Road",
+        quickestMins: 12,
+        quickestPath: "North Express Bypass"
+      },
+      east: {
+        areaName: "East Metro Hub",
+        shortestText: "3.8 km via Central Avenue",
+        quickestMins: 9,
+        quickestPath: "Metro Link Flyover"
+      },
+      south: {
+        areaName: "South Lakeside",
+        shortestText: "7.4 km via Lakefront Road",
+        quickestMins: 16,
+        quickestPath: "Riverview Highway"
+      },
+      west: {
+        areaName: "West Market Square",
+        shortestText: "4.5 km via Old Town Street",
+        quickestMins: 11,
+        quickestPath: "West Ring Corridor"
+      }
+    };
+
+    // 2. Friendly labels for urgent warning signs
+    const URGENT_LABELS = {
+      NONE: "Routine Visit",
+      CHEST_PAIN: "Chest Pain",
+      TROUBLE_BREATHING: "Trouble Breathing",
+      SUDDEN_WEAKNESS: "Sudden Weakness",
+      HEAVY_BLEEDING: "Heavy Bleeding",
+      FAINTING_UNRESPONSIVE: "Fainting / Unresponsive"
+    };
+
+    // 3. Active On-Call Emergency Physicians
+    const ON_CALL_DOCTORS = [
+      {
+        id: "DOC-1",
+        name: "Dr. Ananya Menon",
+        role: "Emergency & Trauma Lead",
+        bay: "Bay 1",
+        status: "Available Now"
+      },
+      {
+        id: "DOC-2",
+        name: "Dr. Vikram Nair",
+        role: "Acute Cardiac & Critical Care",
+        bay: "Bay 2",
+        status: "Available Now"
+      },
+      {
+        id: "DOC-3",
+        name: "Dr. Sara Joseph",
+        role: "Pediatric & General Urgent Care",
+        bay: "Bay 3",
+        status: "In Emergency Bay"
+      }
+    ];
+
+    // 4. Desk state
+    let bookings = [];
+    let emergencyCount = 0;
+    let helpReceivedCount = 0;
+    let voiceReadoutEnabled = true;
+    let currentFilter = "ALL";
+
+    // Initialize default date picker to today & render doctor roster
+    window.addEventListener("DOMContentLoaded", () => {
+      const todayISO = new Date().toISOString().split("T")[0];
+      const dateInput = document.getElementById("visitDate");
+      dateInput.value = todayISO;
+      dateInput.min = todayISO;
+      renderDoctorRoster();
+      updateRoutingPreview();
+    });
+
+    // Show a gentle inline message banner
+    // Quick Yes / No toggle in Step 2
+    function setEmergencyQuickChoice(isUrgent) {
+      if (!isUrgent) {
+        document.getElementById("feelingNotes").value = "";
+        document.getElementById("keywordDetectionNote").classList.add("hidden");
+        selectUrgentPill("NONE", "Routine button selected");
+      } else {
+        const current = document.getElementById("urgentSign").value;
+        const targetCode = current === "NONE" ? "CHEST_PAIN" : current;
+        selectUrgentPill(targetCode, "Urgent help button selected");
+      }
+    }
+
+    // Automatic non-diagnostic keyword scanner for plain-language description box
+    function detectUrgentKeywords(text) {
+      const lower = text.toLowerCase();
+      const noteEl = document.getElementById("keywordDetectionNote");
+
+      const keywordMap = [
+        { words: ["chest pain", "chest tightness", "heart pain", "crushing"], code: "CHEST_PAIN" },
+        { words: ["breath", "breathing", "choking", "suffocat", "gasping"], code: "TROUBLE_BREATHING" },
+        { words: ["weakness", "numb", "slurred", "paralysis", "face droop"], code: "SUDDEN_WEAKNESS" },
+        { words: ["bleed", "bleeding", "blood loss", "hemorrhage"], code: "HEAVY_BLEEDING" },
+        { words: ["faint", "fainting", "unconscious", "unresponsive", "passed out", "collapsed"], code: "FAINTING_UNRESPONSIVE" }
+      ];
+
+      for (const entry of keywordMap) {
+        const matched = entry.words.find(w => lower.includes(w));
+        if (matched) {
+          noteEl.textContent = `⚡ Urgent keyword detected ("${matched}") → Flagged as ${URGENT_LABELS[entry.code]} for immediate emergency routing.`;
+          noteEl.classList.remove("hidden");
+          selectUrgentPill(entry.code, `Keyword "${matched}" matched ${URGENT_LABELS[entry.code]}`);
+          return;
+        }
+      }
+
+      if (text.trim().length > 0) {
+        noteEl.textContent = "✓ No urgent emergency keywords detected in notes. Routine booking remains active unless you select an urgent sign above.";
+        noteEl.classList.remove("hidden");
+      } else {
+        noteEl.classList.add("hidden");
+      }
+    }
+
+    // Select an urgent warning sign pill and update live Routing Decision Preview
+    function selectUrgentPill(code, customReason) {
+      document.getElementById("urgentSign").value = code;
+      const isEmergency = code !== "NONE";
+
+      // Update Yes/No quick-select button styling
+      const btnNo = document.getElementById("btnUrgentNo");
+      const btnYes = document.getElementById("btnUrgentYes");
+      if (!isEmergency) {
+        btnNo.className = "p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-[#eef4e7] border-[#556b2f] text-[#354536] shadow-sm";
+        btnYes.className = "p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-white border-[#d9c3db] text-[#5d2e5f] hover:border-[#733975]";
+      } else {
+        btnNo.className = "p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-white border-[#cfe0cf] text-[#354536] hover:border-[#556b2f]";
+        btnYes.className = "p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-[#f3e4f4] border-[#6e3370] text-[#4a234c] shadow-sm";
+      }
+
+      // Update warning sign pills
+      document.querySelectorAll(".urgent-pill").forEach(pill => {
+        const pillCode = pill.getAttribute("data-code");
+        pill.className = "urgent-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition ";
+
+        if (pillCode === code) {
+          if (code === "NONE") {
+            pill.className += "bg-[#e8f1df] border-[#9ab376] text-[#3f5221]";
+          } else {
+            pill.className += "bg-[#6e3370] border-[#5d2e5f] text-white shadow-sm";
+          }
+        } else {
+          pill.className += "bg-white border-[#cfe0cf] text-[#354536] hover:border-[#9e62a0]";
+        }
+      });
+
+      // Toggle Step 3 date/slot controls vs Immediate Urgent Intake override
+      const routineControls = document.getElementById("routineSlotControls");
+      const urgentOverride = document.getElementById("urgentSlotOverride");
+      const submitBtn = document.getElementById("submitBookingBtn");
+
+      if (!isEmergency) {
+        routineControls.classList.remove("hidden");
+        urgentOverride.classList.add("hidden");
+        submitBtn.textContent = "Confirm Routine Visit & Show Route";
+      } else {
+        routineControls.classList.add("hidden");
+        urgentOverride.classList.remove("hidden");
+        submitBtn.textContent = "🚨 Route to Immediate Emergency Intake & Show Route";
+      }
+
+      updateRoutingPreview(customReason);
+    }
+
+    // Update live Routing Decision Preview banner inside Step 2
+    function updateRoutingPreview(customReason) {
+      const code = document.getElementById("urgentSign").value;
+      const dept = document.getElementById("department").value;
+      const banner = document.getElementById("routingPreviewBanner");
+      const badge = document.getElementById("routingPreviewBadge");
+      const reasonEl = document.getElementById("routingPreviewReason");
+
+      if (code === "NONE") {
+        banner.className = "p-3.5 rounded-2xl bg-[#eef4e7] border border-[#c3d4ad] text-[#354536] transition-all";
+        badge.className = "text-xs font-bold uppercase tracking-wider text-[#465926]";
+        badge.textContent = "Decision Preview: ROUTINE REMOTE BOOKING";
+        reasonEl.innerHTML = `No urgent warning signs selected. Patient will be scheduled for <strong>${dept}</strong> on your chosen date and time slot.`;
+      } else {
+        const label = URGENT_LABELS[code];
+        banner.className = "p-3.5 rounded-2xl bg-[#f3e4f4] border border-[#cfa7d2] text-[#4a234c] transition-all";
+        badge.className = "text-xs font-bold uppercase tracking-wider text-[#5d2e5f]";
+        badge.textContent = "Decision Preview: IMMEDIATE EMERGENCY ROUTING";
+        reasonEl.innerHTML = `Triggered by urgent warning sign: <strong>${label}</strong>${customReason ? ` (${customReason})` : ""} — <strong>Immediate Emergency Intake overrides future date/slot selection</strong>.`;
+      }
+    }
+
+    // Determine administrative age-group note (non-diagnostic)
+    function getAgeGroupNote(age) {
+      if (age < 13) return "Pediatric Intake Priority";
+      if (age >= 65) return "Senior Assistance Priority";
+      return "Adult Intake";
+    }
+
+    // Format YYYY-MM-DD into a friendly readable date
+    function formatFriendlyDate(isoDate) {
+      if (!isoDate) return "Today";
+      const [year, month, day] = isoDate.split("-");
+      const dateObj = new Date(Number(year), Number(month) - 1, Number(day));
+      return dateObj.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    // Toggle spoken voice guidance ON or OFF
+    function toggleVoiceReadout() {
+      voiceReadoutEnabled = !voiceReadoutEnabled;
+      document.getElementById("voiceStatusIcon").textContent = voiceReadoutEnabled ? "🔊" : "🔇";
+      document.getElementById("voiceStatusText").textContent = voiceReadoutEnabled ? "Voice Guidance: ON" : "Voice Guidance: OFF";
+      if (!voiceReadoutEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    // Calm spoken guidance
+    function speakMessage(text) {
+      if (!voiceReadoutEnabled || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.rate = 0.96;
+      window.speechSynthesis.speak(speech);
+    }
+
+    // Hands-free Voice Assist input
+    function startVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("Voice input is not supported in this browser. Please type or tap the options below.");
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      showToast("🎙️ Listening... Speak the patient's name or describe urgent signs (e.g., 'chest pain', 'trouble breathing', 'fainting').");
+
+      recognition.onresult = function (event) {
+        const spokenText = event.results[0][0].transcript;
+        const lower = spokenText.toLowerCase();
+
+        if (lower.includes("chest")) {
+          selectUrgentPill("CHEST_PAIN", "Voice Assist");
+          showToast("Selected: Chest Pain — Immediate Emergency Routing");
+          speakMessage("Selected Chest Pain. Immediate emergency routing activated. Please enter the patient's name and age.");
+        } else if (lower.includes("breath")) {
+          selectUrgentPill("TROUBLE_BREATHING", "Voice Assist");
+          showToast("Selected: Trouble Breathing — Immediate Emergency Routing");
+          speakMessage("Selected Trouble Breathing. Immediate emergency routing activated.");
+        } else if (lower.includes("weak") || lower.includes("speech")) {
+          selectUrgentPill("SUDDEN_WEAKNESS", "Voice Assist");
+          showToast("Selected: Sudden Weakness — Immediate Emergency Routing");
+          speakMessage("Selected Sudden Weakness. Immediate emergency routing activated.");
+        } else if (lower.includes("bleed")) {
+          selectUrgentPill("HEAVY_BLEEDING", "Voice Assist");
+          showToast("Selected: Heavy Bleeding — Immediate Emergency Routing");
+          speakMessage("Selected Heavy Bleeding. Immediate emergency routing activated.");
+        } else if (lower.includes("faint") || lower.includes("unresponsive")) {
+          selectUrgentPill("FAINTING_UNRESPONSIVE", "Voice Assist");
+          showToast("Selected: Fainting or Unresponsive — Immediate Emergency Routing");
+          speakMessage("Selected Fainting or Unresponsive. Immediate emergency routing activated.");
+        } else {
+          document.getElementById("patientName").value = spokenText;
+          showToast("Patient name set to: " + spokenText);
+          speakMessage("Entered patient name " + spokenText);
+        }
+      };
+
+      recognition.onerror = function () {
+        showToast("Could not hear clearly. Tap Voice Assist to try again.");
+      };
+
+      recognition.start();
+    }
+
+    // Handle form submission
+    function handleBooking(event) {
+      event.preventDefault();
+
+      const nameInput = document.getElementById("patientName");
+      const ageInput = document.getElementById("patientAge");
+      const patientName = nameInput.value.trim();
+      const patientAge = parseInt(ageInput.value, 10);
+
+      if (!patientName || isNaN(patientAge) || patientAge < 0 || patientAge > 120) {
+        showToast("Please enter a valid patient name and age (0–120).");
+        return;
+      }
+
+      const areaKey = document.getElementById("startArea").value;
+      const department = document.getElementById("department").value;
+      const urgentCode = document.getElementById("urgentSign").value;
+      const visitDate = document.getElementById("visitDate").value;
+      const visitTimeSlot = document.getElementById("visitTimeSlot").value;
+
+      const isEmergency = urgentCode !== "NONE";
+      const route = ROUTE_DATA[areaKey];
+      const ageNote = getAgeGroupNote(patientAge);
+
+      // How quickly the patient must reach the hospital
+      const mustReachWithinMins = isEmergency
+        ? Math.max(15, route.quickestMins + 5)
+        : route.quickestMins + 25;
+
+      const arrivalTime = new Date(Date.now() + mustReachWithinMins * 60000);
+      const arrivalClock = arrivalTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      // Default suggested on-call doctor for urgent arrivals
+      const defaultDoctor = patientAge < 15 ? ON_CALL_DOCTORS[2] : ON_CALL_DOCTORS[0];
+
+      if (isEmergency) {
+        emergencyCount++;
+      }
+
+      const scheduledLabel = isEmergency
+        ? "Immediate Urgent Intake — Today"
+        : `${formatFriendlyDate(visitDate)} • ${visitTimeSlot}`;
+
+      const visit = {
+        id: Date.now(),
+        ticketNumber: "SC-" + (1000 + bookings.length + 1),
+        patientName,
+        patientAge,
+        ageNote,
+        areaName: route.areaName,
+        assignedDesk: isEmergency ? "Emergency Gate A (Priority Care)" : department,
+        scheduledLabel,
+        urgentLabel: URGENT_LABELS[urgentCode],
+        isEmergency,
+        helpReceived: false,
+        assignedDoctor: isEmergency ? defaultDoctor.name : null,
+        doctorPaged: false,
+        shortestText: route.shortestText,
+        quickestMins: route.quickestMins,
+        quickestPath: route.quickestPath,
+        mustReachWithinMins,
+        arrivalClock
+      };
+
+      bookings.unshift(visit);
+      displayResultCard(visit);
+      updateDashboard();
+
+      if (isEmergency) {
+        speakMessage(
+          `Urgent priority routing for ${visit.patientName}, age ${visit.patientAge}. Proceed to Emergency Gate A via ${visit.quickestPath}. Quickest route is ${visit.quickestMins} minutes. Please reach the hospital within ${visit.mustReachWithinMins} minutes, by ${visit.arrivalClock}.`
+        );
+      } else {
+        speakMessage(
+          `Visit booked for ${visit.patientName}, age ${visit.patientAge}, on ${visit.scheduledLabel} at ${visit.assignedDesk}. Quickest route is ${visit.quickestMins} minutes.`
+        );
+      }
+
+      nameInput.value = "";
+      ageInput.value = "";
+      document.getElementById("feelingNotes").value = "";
+      document.getElementById("keywordDetectionNote").classList.add("hidden");
+      selectUrgentPill("NONE");
+    }
+
+    // Display calm route & target arrival card
+    function displayResultCard(visit) {
+      const card = document.getElementById("resultCard");
+      card.className = "mt-6 rounded-3xl p-5 sm:p-6 border transition-all ";
+
+      if (visit.isEmergency) {
+        card.className += "bg-[#f8f0f9] border-[#dfc3e1]";
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full bg-[#6e3370] text-white text-xs font-bold tracking-wide">
+              Urgent Priority Route • ${visit.ticketNumber}
+            </span>
+            <span class="px-3 py-1 rounded-full bg-[#eef4e7] border border-[#c3d4ad] text-[#465926] text-xs font-bold">
+              Reach Hospital Within ${visit.mustReachWithinMins} Mins (By ${visit.arrivalClock})
+            </span>
+          </div>
+          <h3 class="text-lg sm:text-xl font-bold text-[#4a234c]">
+            ${visit.patientName} <span class="text-sm font-semibold text-[#6e3370]">(Age ${visit.patientAge} • ${visit.ageNote})</span> → ${visit.assignedDesk}
+          </h3>
+          <p class="text-xs sm:text-sm text-[#5d2e5f] mt-1">
+            Slot: <strong>${visit.scheduledLabel}</strong> • Flagged Sign: <strong>${visit.urgentLabel}</strong>
+          </p>
+          <div class="mt-4 p-4 rounded-2xl bg-white border border-[#e3d1e5] text-xs sm:text-sm space-y-1.5 text-[#2d3b2e]">
+            <p>⚡ <strong class="text-[#556b2f]">Quickest Route:</strong> ${visit.quickestMins} mins via <strong>${visit.quickestPath}</strong></p>
+            <p>📍 <strong class="text-[#556b2f]">Shortest Route:</strong> ${visit.shortestText}</p>
+            <p>🩺 <strong class="text-[#6e3370]">On-Call Physician Alerted:</strong> ${visit.assignedDoctor} • <em>Awaiting Arrival Confirmation</em></p>
+          </div>
+        `;
+      } else {
+        card.className += "bg-[#f3f8ef] border-[#cadab8]";
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full bg-[#556b2f] text-white text-xs font-bold tracking-wide">
+              ✓ Slot Confirmed • ${visit.ticketNumber}
+            </span>
+            <span class="px-3 py-1 rounded-full bg-[#f4eaf5] border border-[#d9bedc] text-[#5d2e5f] text-xs font-bold">
+              Travel Window: ${visit.mustReachWithinMins} Mins (Est. ${visit.arrivalClock})
+            </span>
+          </div>
+          <h3 class="text-lg sm:text-xl font-bold text-[#3a4a21]">
+            ${visit.patientName} <span class="text-sm font-semibold text-[#556b2f]">(Age ${visit.patientAge} • ${visit.ageNote})</span> → ${visit.assignedDesk}
+          </h3>
+          <p class="text-xs sm:text-sm text-[#526345] mt-1">
+            Scheduled: <strong>${visit.scheduledLabel}</strong> • From <strong>${visit.areaName}</strong>
+          </p>
+          <div class="mt-4 p-4 rounded-2xl bg-white border border-[#d5e2c8] text-xs sm:text-sm space-y-1.5 text-[#2d3b2e]">
+            <p>⚡ <strong class="text-[#556b2f]">Quickest Route:</strong> ${visit.quickestMins} mins via <strong>${visit.quickestPath}</strong></p>
+            <p>📍 <strong class="text-[#556b2f]">Shortest Route:</strong> ${visit.shortestText}</p>
+          </div>
+        `;
+      }
+    }
+
+    // Render Doctor on Call Roster
+    function renderDoctorRoster() {
+      const container = document.getElementById("doctorRoster");
+      container.innerHTML = ON_CALL_DOCTORS.map(doc => {
+        const isAvailable = doc.status === "Available Now";
+        return `
+          <div class="p-3 rounded-2xl bg-[#f7faf7] border border-[#d5e2d5] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs sm:text-sm text-[#243025]">${doc.name}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isAvailable ? "bg-[#e6f0dc] text-[#465926]" : "bg-[#f3e4f4] text-[#5d2e5f]"}">
+                  ${doc.status}
+                </span>
+              </div>
+              <p class="text-[11px] text-[#5b6b5c] mt-0.5">${doc.role} • ${doc.bay}</p>
+            </div>
+            <button type="button" onclick="pageDoctorQuick('${doc.id}')"
+              class="px-3 py-1.5 rounded-full bg-[#5d2e5f] hover:bg-[#4a234c] text-white text-[11px] font-semibold transition">
+              Page Doctor
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Quick-page an on-call doctor for the latest waiting emergency patient (or stand-by alert)
+    function pageDoctorQuick(docId) {
+      const doctor = ON_CALL_DOCTORS.find(d => d.id === docId);
+      if (!doctor) return;
+
+      const pendingEmergency = bookings.find(b => b.isEmergency && !b.helpReceived);
+      if (pendingEmergency) {
+        pendingEmergency.assignedDoctor = doctor.name;
+        pendingEmergency.doctorPaged = true;
+        doctor.status = "In Emergency Bay";
+        renderDoctorRoster();
+        updateDashboard();
+        const msg = `Assigned ${doctor.name} (${doctor.bay}) to urgent patient ${pendingEmergency.patientName}, age ${pendingEmergency.patientAge}.`;
+        showToast("🩺 " + msg);
+        speakMessage(msg);
+      } else {
+        const msg = `${doctor.name} paged on standby for Emergency Desk ${doctor.bay}.`;
+        showToast("📟 " + msg);
+        speakMessage(msg);
+      }
+    }
+
+    // Assign/page on-call doctor directly from an emergency slot card
+    function assignDoctorToVisit(visitId, doctorName) {
+      const visit = bookings.find(item => item.id === visitId);
+      if (!visit) return;
+      visit.assignedDoctor = doctorName;
+      visit.doctorPaged = true;
+
+      const docObj = ON_CALL_DOCTORS.find(d => d.name === doctorName);
+      if (docObj) {
+        docObj.status = "In Emergency Bay";
+        renderDoctorRoster();
+      }
+
+      updateDashboard();
+      const msg = `${doctorName} assigned to urgent patient ${visit.patientName} (${visit.ticketNumber}).`;
+      showToast("🩺 " + msg);
+      speakMessage(msg);
+    }
+
+    // Filter Hospital Slot View: ALL | ROUTINE | EMERGENCY
+    function setSlotFilter(filterType) {
+      currentFilter = filterType;
+      document.querySelectorAll(".filter-tab").forEach(btn => {
+        const isActive = btn.getAttribute("data-filter") === filterType;
+        btn.className = "filter-tab px-3 py-1.5 rounded-full text-xs font-semibold border transition " +
+          (isActive
+            ? "bg-[#4a234c] border-[#4a234c] text-white"
+            : "bg-white border-[#cfe0cf] text-[#354536] hover:border-[#556b2f]");
+      });
+      updateDashboard();
+    }
+
+    // Confirm emergency help received
+    function markHelpReceived(visitId) {
+      const visit = bookings.find(item => item.id === visitId);
+      if (visit && visit.isEmergency && !visit.helpReceived) {
+        visit.helpReceived = true;
+        helpReceivedCount++;
+        updateDashboard();
+        showToast(`✓ Help received confirmed for ${visit.patientName} (${visit.ticketNumber}).`);
+        speakMessage(`Help received confirmed for ${visit.patientName}.`);
+      }
+    }
+
+    // Update live counters, filter tab counts, and booked/emergency slot cards
+    function updateDashboard() {
+      const routineCount = bookings.filter(b => !b.isEmergency).length;
+
+      document.getElementById("totalBookedCount").textContent = bookings.length;
+      document.getElementById("emergencyTotal").textContent = emergencyCount;
+      document.getElementById("helpReceivedTotal").textContent = helpReceivedCount;
+      document.getElementById("awaitingHelpTotal").textContent = emergencyCount - helpReceivedCount;
+
+      document.getElementById("tabCountAll").textContent = bookings.length;
+      document.getElementById("tabCountRoutine").textContent = routineCount;
+      document.getElementById("tabCountEmergency").textContent = emergencyCount;
+
+      const listContainer = document.getElementById("patientList");
+      const filteredBookings = bookings.filter(v => {
+        if (currentFilter === "ROUTINE") return !v.isEmergency;
+        if (currentFilter === "EMERGENCY") return v.isEmergency;
+        return true;
+      });
+
+      if (filteredBookings.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-9 px-4 rounded-2xl bg-[#f7faf7] border border-dashed border-[#c8dac8] text-[#667867] text-xs sm:text-sm">
+            No slots in this view yet. Switch tabs above or add a new check-in on the left.
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filteredBookings.map(v => {
+        if (v.isEmergency) {
+          return `
+            <div class="p-4 rounded-2xl border transition ${v.helpReceived ? "bg-[#f2f7ec] border-[#c5d6b0]" : "bg-[#f8f0f9] border-[#dfc3e1]"}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-sm text-[#4a234c]">
+                  ${v.ticketNumber} • ${v.patientName} <span class="font-medium text-xs text-[#6e3370]">(Age ${v.patientAge})</span>
+                </span>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${v.helpReceived ? "bg-[#e3edd8] text-[#465926]" : "bg-[#eedbef] text-[#5d2e5f]"}">
+                  ${v.helpReceived ? "Help Received ✓" : "Emergency Intake"}
+                </span>
+              </div>
+
+              <p class="text-xs text-[#556356] mt-1.5">
+                <strong>${v.scheduledLabel}</strong> • Reach within <strong class="text-[#243025]">${v.mustReachWithinMins} mins</strong> (${v.quickestMins}m via ${v.quickestPath})
+              </p>
+
+              <!-- Doctor on Call selector for Emergency Slot -->
+              <div class="mt-2.5 pt-2.5 border-t border-[#e3d1e5] flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 text-xs">
+                  <span class="font-semibold text-[#5d2e5f]">On-Call:</span>
+                  <select onchange="assignDoctorToVisit(${v.id}, this.value)"
+                    class="px-2.5 py-1 rounded-xl bg-white border border-[#d6bad9] text-[#4a234c] text-xs font-medium focus:outline-none">
+                    ${ON_CALL_DOCTORS.map(d => `<option value="${d.name}" ${v.assignedDoctor === d.name ? "selected" : ""}>${d.name}</option>`).join("")}
+                  </select>
+                </div>
+
+                ${!v.helpReceived
+                  ? `<button onclick="markHelpReceived(${v.id})" class="px-3.5 py-1.5 rounded-full bg-[#556b2f] hover:bg-[#465926] text-white text-xs font-semibold transition shadow-sm">
+                      Mark Help Received
+                    </button>`
+                  : `<span class="text-xs font-semibold text-[#556b2f]">Care Confirmed ✓</span>`
+                }
+              </div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="p-4 rounded-2xl border border-[#d5e2d5] bg-[#f7faf7]">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-sm text-[#243025]">
+                  ${v.ticketNumber} • ${v.patientName} <span class="font-medium text-xs text-[#556b2f]">(Age ${v.patientAge})</span>
+                </span>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#eef4e7] text-[#556b2f]">
+                  Booked Routine
+                </span>
+              </div>
+              <p class="text-xs text-[#465926] font-medium mt-1">
+                📅 ${v.scheduledLabel} • ${v.assignedDesk}
+              </p>
+              <p class="text-[11px] text-[#5b6b5c] mt-1">
+                ${v.ageNote} • Travel time: <strong class="text-[#243025]">${v.quickestMins} mins</strong> (${v.shortestText})
+              </p>
+            </div>
+          `;
+        }
+      }).join("");
+    }
+  </script>
+</body>
+</html>
